@@ -295,7 +295,11 @@ a verdade sobre Ai Hoshino! 💫
 
 Comece a assistir agora:
 YouTube: Oshi no Ko Oficial
-Crunchyroll:
+Crunchyroll: Oshi no Ko
+`;
+        await sock.sendMessage(jid, { text: spoilerCompleto });
+      }
+      break;
 
     case 'saldo':
       const usuario = economia.obterUsuario(userId, nomeUsuario);
