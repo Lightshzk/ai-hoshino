@@ -1,6 +1,19 @@
 # 🌟 Ai Hoshino Bot - WhatsApp
 
-Um bot do WhatsApp com a personalidade de Ai Hoshino de "Oshi no Ko"!
+Um bot do WhatsApp com a personalidade de Ai Hoshino de "Oshi no Ko" com economia, brincadeiras e sistema de administração!
+
+## 🚀 Status do Projeto
+
+- ✅ Bot WhatsApp funcional
+- ✅ Sistema de economia com moeda virtual
+- ✅ Brincadeiras e jogos interativos
+- ✅ Sistema de administração
+- ✅ **Repositório Git inicializado** 🎉
+
+**Commit Inicial:**
+```
+4029477 (HEAD -> master) Initial commit: Bot Ai Hoshino com economia, brincadeiras e sistema de admin
+```
 
 ## 📋 Requisitos
 
@@ -155,8 +168,35 @@ Controle completo do servidor com **comandos de admin**!
 - 📋 **Histórico de Avisos** - Rastreie infrações
 
 ### Para usar comandos de Admin:
-1. Adicione seu número no arquivo `admin.js`
-2. Você terá acesso a todos os comandos administrativos
+1. Abra o arquivo `admin.js`
+2. Localize a constante `ADMINS_PADRAO`
+3. Adicione seu número no formato: `'5511996249700@s.whatsapp.net'`
+4. Salve o arquivo e reinicie o bot
+
+## 📝 Git - Versionamento
+
+O projeto está **inicializado com Git** para controle de versão! 🎉
+
+```bash
+# Ver histórico de commits
+git log --oneline
+
+# Ver status dos arquivos
+git status
+
+# Fazer um novo commit após mudanças
+git add .
+git commit -m "Sua mensagem aqui"
+
+# Ver diferenças
+git diff
+```
+
+### Como usar Git:
+1. Realize suas mudanças nos arquivos
+2. Use `git add .` para preparar as mudanças
+3. Use `git commit -m "mensagem"` para salvar um ponto de restauração
+4. Cada commit é um histórico completo do projeto naquele momento
 
 
 ## 📁 Estrutura do Projeto
@@ -221,10 +261,30 @@ Oshi no Ko é um mangá/anime que segue a história de ídolos em Tóquio. Ai Ho
 ## 🤝 Suporte
 
 Se encontrar problemas:
-1. Verifique se o Node.js está instalado corretamente
+1. Verifique se o Node.js está instalado corretamente: `node --version`
 2. Tente reinstalar as dependências: `npm install`
 3. Verifique sua conexão com a internet
-4. Tente fazer logout no WhatsApp Computador (Configurações → Computador) e reconecte
+4. Tente fazer logout no WhatsApp Web (Configurações → Computador) e reconecte
+5. Limpe a pasta `auth_info_baileys/` se tiver problemas de autenticação
+
+## 📝 Git - Versionamento
+
+O projeto está **inicializado com Git** para controle de versão! 🎉
+
+```bash
+# Ver histórico de commits
+git log --oneline
+
+# Ver status dos arquivos
+git status
+
+# Fazer um novo commit após mudanças
+git add .
+git commit -m "Sua mensagem aqui"
+
+# Ver diferenças
+git diff
+```
 
 ---
 
