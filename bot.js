@@ -9,6 +9,7 @@ const economia = require('./economia');
 const admin = require('./admin');
 const midia = require('./midia');
 const musica = require('./musica');
+const basicos = require('./basicos');
 
 let sock;
 
@@ -88,6 +89,16 @@ async function processarComando(sock, jid, texto, nomeUsuario) {
 ║ !ajuda      - Mostra esta mensagem
 ║ !quem       - Saiba quem sou
 ║ !status     - Status do bot
+║ !info       - Informações do bot
+║ !help [cat] - Ajuda por categoria
+║
+║ BÁSICOS:
+║ !ping       - Latência do bot
+║ !hora       - Hora atual
+║ !dica       - Dica aleatória
+║ !stats      - Estatísticas
+║ !figurinha  - Como criar figurinha
+║ !reportar   - Reportar bug
 ║
 ║ DIVERSÃO:
 ║ !piada      - Ouça uma piada
@@ -107,25 +118,23 @@ async function processarComando(sock, jid, texto, nomeUsuario) {
 ║ !hino       - Links para assistir
 ║ !spoiler    - 🚨 SPOILERS! 🚨
 ║
+║ ECONOMIA:
+║ !saldo, !diario, !loja, !comprar
+║ !inventario, !economia
+║
 ║ BRINCADEIRAS:
-║ !brincadeiras - Lista de brincadeiras
-║ !cafune, !abraco, !beijo - Ações
-║ !murro, !chutar, !socao - Ações agressivas
-║ !pergunta   - Pergunta aleatória
-║ !verdade    - Jogo Verdade ou Desafio
-║ !desafio    - Jogo Verdade ou Desafio
+║ !brincadeiras, !pergunta, !verdade
+║ !desafio, !cafune, !abraco, !beijo
+║ !murro, !chutar, !tapa, e mais!
 ║
 ║ MÚSICA:
-║ !musica [nome] - Buscar uma música
-║ !musicas       - Listar todas as músicas
-║ !playlist      - Ver playlists
-║ !recomenda-musica - Música aleatória
+║ !musica [nome], !musicas, !playlist
+║ !recomenda-musica
 ║
 ║ ADMIN:
-║ !warn [@pessoa] [motivo] - Dar aviso
-║ !warns [@pessoa] - Ver avisos
-║ !promover [@pessoa] - Tornar admin
-║ !adminhelp - Ajuda de admin
+║ !warn, !warns, !promover, !adminhelp
+║
+║ Use !help [categoria] para mais detalhes
 ╚════════════════════════════════════════╝
 `;
       await sock.sendMessage(jid, { text: ajuda });
@@ -609,6 +618,58 @@ ${totalWarns >= 3 ? '🚫 USUÁRIO SERÁ REMOVIDO EM BREVE!' : 'Cuidado! Mais wa
     case 'recomenda-musica':
       const recomMusica = musica.recomendacaoAleatoria();
       await sock.sendMessage(jid, { text: `🎵 RECOMENDAÇÃO DE MÚSICA 🎵\n${recomMusica}` });
+      break;
+
+    // COMANDOS BÁSICOS
+    case 'ping':
+      const ping = basicos.obterPing();
+      await sock.sendMessage(jid, { text: ping });
+      break;
+
+    case 'hora':
+      const hora = basicos.obterHora();
+      await sock.sendMessage(jid, { text: hora });
+      break;
+
+    case 'info':
+      const info = basicos.obterInfoBot();
+      await sock.sendMessage(jid, { text: info });
+      break;
+
+    case 'figurinha':
+      const figurinha = basicos.criarFigurinha();
+      await sock.sendMessage(jid, { text: figurinha });
+      break;
+
+    case 'virar-figurinha':
+      const virarFig = basicos.virarFigurinha();
+      await sock.sendMessage(jid, { text: virarFig });
+      break;
+
+    case 'dica':
+      const dica = basicos.obterDica();
+      await sock.sendMessage(jid, { text: dica });
+      break;
+
+    case 'stats':
+      const stats = basicos.obterEstatisticas();
+      await sock.sendMessage(jid, { text: stats });
+      break;
+
+    case 'reportar':
+      const relato = args.slice(1).join(' ');
+      if (!relato) {
+        await sock.sendMessage(jid, { text: '❌ Use: !reportar [mensagem]\nExemplo: !reportar Comando X não funciona' });
+        return;
+      }
+      const bugReport = basicos.reportarBug(nomeUsuario, relato);
+      await sock.sendMessage(jid, { text: bugReport });
+      break;
+
+    case 'help':
+      const categoria = args[1] || 'geral';
+      const ajuda_rapida = basicos.listarComandosPorCategoria(categoria);
+      await sock.sendMessage(jid, { text: ajuda_rapida });
       break;
 
     default:
