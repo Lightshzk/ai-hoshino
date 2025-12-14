@@ -609,10 +609,6 @@ ${totalWarns >= 3 ? '🚫 USUÁRIO SERÁ REMOVIDO EM BREVE!' : 'Cuidado! Mais wa
     case 'recomenda-musica':
       const recomMusica = musica.recomendacaoAleatoria();
       await sock.sendMessage(jid, { text: `🎵 RECOMENDAÇÃO DE MÚSICA 🎵\n${recomMusica}` });
-      break; Oshi no Ko
-`;
-        await sock.sendMessage(jid, { text: spoilerCompleto });
-      }
       break;
 
     default:
