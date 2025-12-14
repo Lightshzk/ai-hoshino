@@ -93,15 +93,15 @@ npm start
 | Comando | Descrição |
 |---------|-----------|
 | `!brincadeiras` | Listar todas as brincadeiras |
-| `!cafune [@pessoa]` | Dar um cafuné |
-| `!abraco [@pessoa]` | Abraçar alguém |
-| `!beijo [@pessoa]` | Dar um beijo |
-| `!murro [@pessoa]` | Dar um murro |
-| `!chutar [@pessoa]` | Chutar alguém |
-| `!socao [@pessoa]` | Dar um socão |
-| `!tapa [@pessoa]` | Dar um tapa |
-| `!puxarcabelo [@pessoa]` | Puxar cabelo |
-| `!amassar [@pessoa]` | Amassar alguém |
+| `!cafune [@pessoa]` | Dar um cafuné 😊 (com GIF!) |
+| `!abraco [@pessoa]` | Abraçar alguém 🤗 (com GIF!) |
+| `!beijo [@pessoa]` | Dar um beijo 😘 (com GIF!) |
+| `!murro [@pessoa]` | Dar um murro 👊 (com GIF!) |
+| `!chutar [@pessoa]` | Chutar alguém 🦶 (com GIF!) |
+| `!socao [@pessoa]` | Dar um socão 💥 (com GIF!) |
+| `!tapa [@pessoa]` | Dar um tapa 👋 (com GIF!) |
+| `!puxarcabelo [@pessoa]` | Puxar cabelo 💇 (com GIF!) |
+| `!amassar [@pessoa]` | Amassar alguém 🍞 (com GIF!) |
 | `!pergunta` | Pergunta aleatória |
 | `!verdade` | Jogo Verdade ou Desafio |
 | `!desafio` | Jogo Verdade ou Desafio |
@@ -148,12 +148,18 @@ O bot agora possui um completo **sistema de economia com moeda virtual**!
 
 ## 🎭 Sistema de Brincadeiras
 
-O bot possui um sistema completo de **brincadeiras e diversão**!
+O bot possui um sistema completo de **brincadeiras com GIFs animados**!
 
 ### Tipos de Brincadeiras:
-- **Ações**: `!cafune`, `!abraco`, `!beijo`, `!murro`, etc
+- **Ações com GIFs**: `!cafune`, `!abraco`, `!beijo`, `!murro`, etc (agora com GIFs!)
 - **Jogo Verdade ou Desafio**: `!verdade`, `!desafio`
 - **Perguntas Aleatórias**: `!pergunta`
+
+### Como Funciona:
+1. Use um comando como `!cafune @pessoa`
+2. O bot envia um **GIF animado** relacionado à ação
+3. Uma resposta engraçada vem junto com o GIF
+4. Se não conseguir carregar o GIF, envia só a resposta em texto
 ├── admin.js               # Sistema de admin e brincadeiras (NOVO!)
 ├── package.json           # Dependências
 ├── .env                   # Variáveis de ambiente

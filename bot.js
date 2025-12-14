@@ -7,6 +7,7 @@ require('dotenv').config();
 const personalidade = require('./personalidade');
 const economia = require('./economia');
 const admin = require('./admin');
+const midia = require('./midia');
 
 let sock;
 
@@ -392,7 +393,7 @@ Use !inventario para ver seus itens!
       await sock.sendMessage(jid, { text: `⚡ DESAFIO:\n\n${desafio}` });
       break;
 
-    // Brincadeiras dinâmicas
+    // Brincadeiras dinâmicas com GIFs
     case 'cafune':
     case 'abraco':
     case 'beijo':
@@ -405,15 +406,25 @@ Use !inventario para ver seus itens!
     case 'amassar':
       const alvo = args.slice(1).join(' ') || 'você';
       const brincadeira = admin.obterBrincadeira(comando);
-      const resposta = admin.obterRespostaBrincadeira(comando);
+      const midiaGif = midia.obterMidia(comando);
 
-      if (!brincadeira || !resposta) {
+      if (!brincadeira || !midiaGif) {
         await sock.sendMessage(jid, { text: '❌ Brincadeira não encontrada!' });
         return;
       }
 
-      const mensagemBrincadeira = `${brincadeira.emoji} ${nomeUsuario} ${comando} ${alvo}\n\n${resposta}`;
-      await sock.sendMessage(jid, { text: mensagemBrincadeira });
+      try {
+        // Enviar GIF/vídeo
+        await sock.sendMessage(jid, {
+          image: { url: midiaGif.url },
+          caption: `${brincadeira.emoji} ${nomeUsuario} ${comando} ${alvo}\n\n${midiaGif.resposta}`
+        });
+      } catch (erro) {
+        // Se falhar ao enviar a imagem, envia só o texto
+        const brincadeira_texto = admin.obterRespostaBrincadeira(comando);
+        const mensagemBrincadeira = `${brincadeira.emoji} ${nomeUsuario} ${comando} ${alvo}\n\n${brincadeira_texto}`;
+        await sock.sendMessage(jid, { text: mensagemBrincadeira });
+      }
       break;
 
     // COMANDOS DE ADMIN
