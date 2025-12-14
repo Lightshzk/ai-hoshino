@@ -1,0 +1,562 @@
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('baileys');
+const qrcode = require('qrcode-terminal');
+const fs = require('fs');
+const path = require('path');
+require('dotenv').config();
+
+const personalidade = require('./personalidade');
+const economia = require('./economia');
+const admin = require('./admin');
+
+let sock;
+
+// Função para conectar ao WhatsApp
+async function conectar() {
+  const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys');
+
+  sock = makeWASocket({
+    auth: state,
+    printQRInTerminal: true,
+    browser: ['Ai Hoshino Bot', 'Safari', '1.0.0']
+  });
+
+  sock.ev.on('connection.update', (update) => {
+    const { connection, lastDisconnect } = update;
+
+    if (connection === 'close') {
+      let shouldReconnect = (lastDisconnect?.error)?.output?.statusCode !== DisconnectReason.loggedOut;
+      console.log('Conexão perdida porque:', lastDisconnect?.error, 'Tentando reconectar...', shouldReconnect);
+      
+      if (shouldReconnect) {
+        setTimeout(() => conectar(), 3000);
+      }
+    } else if (connection === 'connecting') {
+      console.log('🔄 Conectando...');
+    } else if (connection === 'open') {
+      console.log('✅ Bot conectado com sucesso!');
+      console.log('💫 Ai Hoshino está pronta para conversar...');
+    }
+  });
+
+  sock.ev.on('creds.update', saveCreds);
+
+  sock.ev.on('messages.upsert', async (m) => {
+    if (!m.messages) return;
+
+    const msg = m.messages[0];
+    if (!msg.message) return;
+
+    // Ignorar mensagens do bot
+    if (msg.key.fromMe) return;
+
+    const jid = msg.key.remoteJid;
+    const texto = msg.message.conversation || msg.message.extendedTextMessage?.text || '';
+    const nomeUsuario = msg.pushName || 'Anônimo';
+    const userId = msg.key.participant || msg.key.remoteJid; // ID único do usuário
+
+    // Inicializar usuário no sistema de economia
+    economia.obterUsuario(userId, nomeUsuario);
+
+    console.log(`📨 ${nomeUsuario}: ${texto}`);
+
+    // Processar comandos
+    if (texto.startsWith(process.env.BOT_PREFIX)) {
+      await processarComando(sock, jid, texto, nomeUsuario);
+    } else {
+      // Resposta com a personalidade da Ai Hoshino
+      const resposta = personalidade.obterResposta(texto, nomeUsuario);
+      await sock.sendMessage(jid, { text: resposta });
+    }
+  });
+}
+
+// Processar comandos
+async function processarComando(sock, jid, texto, nomeUsuario) {
+  const args = texto.slice(process.env.BOT_PREFIX.length).split(' ');
+  const comando = args[0].toLowerCase();
+  const userId = jid.includes('@g.us') ? jid : jid; // ID do usuário
+
+  switch (comando) {
+    case 'ajuda':
+      const ajuda = `
+╔════════════════════════════════════════╗
+║  💫 Comandos do Ai Hoshino Bot - Anime
+╠════════════════════════════════════════╣
+║ GERAIS:
+║ !ajuda      - Mostra esta mensagem
+║ !quem       - Saiba quem sou
+║ !status     - Status do bot
+║
+║ DIVERSÃO:
+║ !piada      - Ouça uma piada
+║ !frases     - Frases motivacionais
+║ !citacao    - Citações de anime
+║
+║ ANIME:
+║ !anime [nome]    - Buscar info de anime
+║ !personagem [nome] - Buscar personagem
+║ !recomenda  - Recomendações de anime
+║ !curiosidade - Fatos sobre anime
+║ !top        - Top 5 animes do momento
+║ !genero     - Mostrar gêneros de anime
+║
+║ OSHI NO KO:
+║ !personagens - Personagens de Oshi no Ko
+║ !hino       - Links para assistir
+║ !spoiler    - 🚨 SPOILERS! 🚨
+║
+║ BRINCADEIRAS:
+║ !brincadeiras - Lista de brincadeiras
+║ !cafune, !abraco, !beijo - Ações
+║ !murro, !chutar, !socao - Ações agressivas
+║ !pergunta   - Pergunta aleatória
+║ !verdade    - Jogo Verdade ou Desafio
+║ !desafio    - Jogo Verdade ou Desafio
+║
+║ ADMIN:
+║ !warn [@pessoa] [motivo] - Dar aviso
+║ !warns [@pessoa] - Ver avisos
+║ !promover [@pessoa] - Tornar admin
+║ !adminhelp - Ajuda de admin
+╚════════════════════════════════════════╝
+`;
+      await sock.sendMessage(jid, { text: ajuda });
+      break;
+
+    case 'quem':
+      const quem = `✨ Olá ${nomeUsuario}! Eu sou Ai Hoshino, a ídola mais perfeita de Oshi no Ko! 
+Tenho a beleza, o talento e o encanto que cativam o público. Mas por trás desse sorriso perfeito, existe muito mais... 
+Espero poder conversar com você! 💫`;
+      await sock.sendMessage(jid, { text: quem });
+      break;
+
+    case 'piada':
+      const piada = personalidade.obterPiada();
+      await sock.sendMessage(jid, { text: piada });
+      break;
+
+    case 'frases':
+      const frases = personalidade.obterFrase();
+      await sock.sendMessage(jid, { text: frases });
+      break;
+
+    case 'hino':
+      const hino = `🎵 Quer assistir a um clipe de Oshi no Ko? 
+Confira no YouTube: https://www.youtube.com/@OshiNoKo
+Você vai adorar a história! 🌟`;
+      await sock.sendMessage(jid, { text: hino });
+      break;
+
+    case 'status':
+      const status = `✅ Bot está funcionando perfeitamente!
+👤 Usuário: ${nomeUsuario}
+⏰ Hora: ${new Date().toLocaleString('pt-BR')}
+💫 Status: Pronto para conversar!
+🎬 Tipo: Bot de Anime`;
+      await sock.sendMessage(jid, { text: status });
+      break;
+
+    case 'citacao':
+      const citacao = personalidade.obterCitacao();
+      await sock.sendMessage(jid, { text: citacao });
+      break;
+
+    case 'recomenda':
+      const recomenda = personalidade.obterRecomendacao();
+      await sock.sendMessage(jid, { text: `🎯 Recomendação para você:\n\n${recomenda}` });
+      break;
+
+    case 'curiosidade':
+      const curiosidade = personalidade.obterCuriosidade();
+      await sock.sendMessage(jid, { text: `📚 Curiosidade:\n\n${curiosidade}` });
+      break;
+
+    case 'anime':
+      const nomeAnime = args.slice(1).join(' ');
+      if (!nomeAnime) {
+        await sock.sendMessage(jid, { text: '❌ Use: !anime [nome]\nExemplo: !anime Jujutsu Kaisen' });
+        return;
+      }
+      const infoAnime = personalidade.buscarAnime(nomeAnime);
+      await sock.sendMessage(jid, { text: infoAnime });
+      break;
+
+    case 'personagem':
+      const nomePersonagem = args.slice(1).join(' ');
+      if (!nomePersonagem) {
+        await sock.sendMessage(jid, { text: '❌ Use: !personagem [nome]\nExemplo: !personagem Tanjiro' });
+        return;
+      }
+      const infoPersonagem = personalidade.buscarPersonagem(nomePersonagem);
+      await sock.sendMessage(jid, { text: infoPersonagem });
+      break;
+
+    case 'top':
+      const top = `
+🏆 TOP 5 ANIMES DO MOMENTO 🏆
+
+1️⃣ Oshi no Ko ⭐⭐⭐⭐⭐
+   Drama, Mistério | 9.2/10
+
+2️⃣ Jujutsu Kaisen ⭐⭐⭐⭐⭐
+   Ação, Sobrenatural | 8.9/10
+
+3️⃣ Attack on Titan ⭐⭐⭐⭐⭐
+   Ação, Mistério | 9.0/10
+
+4️⃣ Demon Slayer ⭐⭐⭐⭐
+   Ação, Sobrenatural | 8.8/10
+
+5️⃣ Spy x Family ⭐⭐⭐⭐
+   Comédia, Ação | 8.7/10
+
+Quer saber mais sobre algum? Use !anime [nome]
+`;
+      await sock.sendMessage(jid, { text: top });
+      break;
+
+    case 'genero':
+      const generos = `
+🎬 GÊNEROS DE ANIME 🎬
+
+⚔️ AÇÃO - Combates, aventuras épicas
+💕 ROMANCE - Relacionamentos e sentimentos
+😄 COMÉDIA - Humor e situações engraçadas
+🧠 PSICOLÓGICO - Suspense mental
+🔮 SOBRENATURAL - Poderes e magia
+🎭 DRAMA - Histórias emocionantes
+⛩️ HISTÓRICO - Períodos antigos
+🎓 ESCOLA - Vida escolar
+🏆 ESPORTES - Competições
+🔬 FICÇÃO CIENTÍFICA - Futurista e tecnologia
+
+Qual é seu favorito? 💫
+`;
+      await sock.sendMessage(jid, { text: generos });
+      break;
+
+    case 'personagens':
+      const personagensOshinoko = `
+🌟 PERSONAGENS DE OSHI NO KO 🌟
+
+✨ Ai Hoshino
+   A ídola mais brilhante e misteriosa
+   Estrela de Oshi no Ko
+
+🎬 Aqua Hoshino
+   Ator talentoso, irmão gêmeo de Ruby
+
+🎤 Ruby Hoshino
+   Cantora e dançarina, irmã gêmea de Aqua
+
+🎭 Akane Kurokawa
+   Atriz e colega de Aqua
+
+💔 Kana Arima
+   Atriz iniciante e talentosa
+
+🎸 Melt's
+   Banda de música de Oshi no Ko
+
+Qual personagem você mais gosta? 💫
+`;
+      await sock.sendMessage(jid, { text: personagensOshinoko });
+      break;
+
+    case 'spoiler':
+      const spoiler = `
+🚨 AVISO DE SPOILER PARA OSHI NO KO 🚨
+
+Você REALMENTE quer saber?
+Responda: !spoiler sim
+
+⚠️ NÃO PODE RECLAMAR DEPOIS!
+`;
+      await sock.sendMessage(jid, { text: spoiler });
+      break;
+
+    case 'sim':
+      if (args[0] === 'sim' || texto.toLowerCase().endsWith('sim')) {
+        const spoilerCompleto = `
+🚨 SPOILER PRINCIPAL 🚨
+
+[Spoiler removido para sua segurança! 😄]
+
+Você precisa assistir para descobrir
+a verdade sobre Ai Hoshino! 💫
+
+Comece a assistir agora:
+YouTube: Oshi no Ko Oficial
+Crunchyroll:
+
+    case 'saldo':
+      const usuario = economia.obterUsuario(userId, nomeUsuario);
+      const perfil = economia.obterPerfil(usuario);
+      await sock.sendMessage(jid, { text: perfil });
+      break;
+
+    case 'diario':
+      const resultado = economia.ganharMoedaDiaria(userId);
+      if (resultado.sucesso) {
+        const mensagem = `
+✅ RECOMPENSA DIÁRIA RECEBIDA! 🎁
+
+💎 +${resultado.valor} ${economia.MOEDA}
+💰 Novo saldo: ${resultado.novoSaldo} ${economia.MOEDA}
+
+Volte amanhã para mais recompensas!
+`;
+        await sock.sendMessage(jid, { text: mensagem });
+      } else {
+        await sock.sendMessage(jid, { text: resultado.mensagem });
+      }
+      break;
+
+    case 'loja':
+      const loja = economia.obterLoja();
+      await sock.sendMessage(jid, { text: loja });
+      break;
+
+    case 'comprar':
+      const itemId = args[1];
+      if (!itemId) {
+        await sock.sendMessage(jid, { text: '❌ Use: !comprar [id]\nExemplo: !comprar foto\nUse !loja para ver todos os itens' });
+        return;
+      }
+
+      const resultadoCompra = economia.comprarItem(userId, itemId);
+      if (resultadoCompra.sucesso) {
+        const msgCompra = `
+✅ COMPRA REALIZADA! 🎉
+
+🛍️ ${resultadoCompra.item.nome}
+💰 -${resultadoCompra.item.preco} ${economia.MOEDA}
+
+Novo saldo: ${resultadoCompra.novoSaldo} ${economia.MOEDA}
+
+Use !inventario para ver seus itens!
+`;
+        await sock.sendMessage(jid, { text: msgCompra });
+      } else {
+        await sock.sendMessage(jid, { text: resultadoCompra.mensagem });
+      }
+      break;
+
+    case 'inventario':
+      const inventario = economia.obterInventario(userId);
+      await sock.sendMessage(jid, { text: inventario });
+      break;
+
+    case 'economia':
+      const infoEconomia = `
+💎 SISTEMA DE ECONOMIA 💎
+
+🎮 Como Funciona:
+• Ganhe ${economia.MOEDA} conversando (aleatório)
+• Use !diario para ganhar recompensa diária
+• Compre itens exclusivos na loja
+
+📱 Comandos:
+!saldo      - Ver seu saldo e perfil
+!diario     - Ganhar recompensa do dia
+!loja       - Ver loja de itens
+!comprar [id] - Comprar item
+!inventario - Ver seus itens
+
+💰 Dicas:
+• Interaja mais para ganhar mais!
+• Itens são colecionáveis
+• Economize para itens raros!
+`;
+      await sock.sendMessage(jid, { text: infoEconomia });
+      break;
+
+    // BRINCADEIRAS E DIVERSÃO
+    case 'brincadeiras':
+      const listarBrincadeiras = admin.listarBrincadeiras();
+      await sock.sendMessage(jid, { text: listarBrincadeiras });
+      break;
+
+    case 'pergunta':
+      const pergunta = admin.obterPerguntaAleatoria();
+      await sock.sendMessage(jid, { text: `❓ ${pergunta}` });
+      break;
+
+    case 'verdade':
+      const verdade = admin.obterVerdade();
+      await sock.sendMessage(jid, { text: `💬 VERDADE:\n\n${verdade}` });
+      break;
+
+    case 'desafio':
+      const desafio = admin.obterDesafio();
+      await sock.sendMessage(jid, { text: `⚡ DESAFIO:\n\n${desafio}` });
+      break;
+
+    // Brincadeiras dinâmicas
+    case 'cafune':
+    case 'abraco':
+    case 'beijo':
+    case 'murro':
+    case 'chutar':
+    case 'cuspe':
+    case 'socao':
+    case 'tapa':
+    case 'puxarcabelo':
+    case 'amassar':
+      const alvo = args.slice(1).join(' ') || 'você';
+      const brincadeira = admin.obterBrincadeira(comando);
+      const resposta = admin.obterRespostaBrincadeira(comando);
+
+      if (!brincadeira || !resposta) {
+        await sock.sendMessage(jid, { text: '❌ Brincadeira não encontrada!' });
+        return;
+      }
+
+      const mensagemBrincadeira = `${brincadeira.emoji} ${nomeUsuario} ${comando} ${alvo}\n\n${resposta}`;
+      await sock.sendMessage(jid, { text: mensagemBrincadeira });
+      break;
+
+    // COMANDOS DE ADMIN
+    case 'warn':
+      if (!admin.ehAdmin(userId)) {
+        await sock.sendMessage(jid, { text: '❌ Você não tem permissão para usar este comando!' });
+        return;
+      }
+
+      const alvoWarn = args[1];
+      const motivoWarn = args.slice(2).join(' ') || 'Sem motivo especificado';
+
+      if (!alvoWarn) {
+        await sock.sendMessage(jid, { text: '❌ Use: !warn [@pessoa] [motivo]' });
+        return;
+      }
+
+      const totalWarns = admin.adicionarWarn(alvoWarn, motivoWarn);
+      const msgWarn = `
+⚠️ AVISO REGISTRADO
+
+👤 Usuário: ${alvoWarn}
+📝 Motivo: ${motivoWarn}
+⚠️ Total de Warns: ${totalWarns}/3
+
+${totalWarns >= 3 ? '🚫 USUÁRIO SERÁ REMOVIDO EM BREVE!' : 'Cuidado! Mais warns = kickado!'}
+`;
+      await sock.sendMessage(jid, { text: msgWarn });
+      break;
+
+    case 'warns':
+      if (!admin.ehAdmin(userId)) {
+        await sock.sendMessage(jid, { text: '❌ Você não tem permissão para usar este comando!' });
+        return;
+      }
+
+      const alvoWarns = args[1];
+      if (!alvoWarns) {
+        await sock.sendMessage(jid, { text: '❌ Use: !warns [@pessoa]' });
+        return;
+      }
+
+      const warns = admin.obterWarns(alvoWarns);
+      if (warns.length === 0) {
+        await sock.sendMessage(jid, { text: `✅ ${alvoWarns} não possui warns!` });
+        return;
+      }
+
+      let listaWarns = `⚠️ WARNS DE ${alvoWarns}\n\n`;
+      warns.forEach((w, i) => {
+        listaWarns += `${i + 1}. ${w.motivo}\n`;
+      });
+      listaWarns += `\nTotal: ${warns.length}/3`;
+
+      await sock.sendMessage(jid, { text: listaWarns });
+      break;
+
+    case 'limparwarns':
+      if (!admin.ehAdmin(userId)) {
+        await sock.sendMessage(jid, { text: '❌ Você não tem permissão para usar este comando!' });
+        return;
+      }
+
+      const alvoLimpar = args[1];
+      if (!alvoLimpar) {
+        await sock.sendMessage(jid, { text: '❌ Use: !limparwarns [@pessoa]' });
+        return;
+      }
+
+      admin.limparWarns(alvoLimpar);
+      await sock.sendMessage(jid, { text: `✅ Warns de ${alvoLimpar} foram limpos!` });
+      break;
+
+    case 'promover':
+      if (!admin.ehAdmin(userId)) {
+        await sock.sendMessage(jid, { text: '❌ Você não tem permissão para usar este comando!' });
+        return;
+      }
+
+      const novoAdmin = args[1];
+      if (!novoAdmin) {
+        await sock.sendMessage(jid, { text: '❌ Use: !promover [@pessoa]' });
+        return;
+      }
+
+      admin.adicionarAdmin(novoAdmin);
+      await sock.sendMessage(jid, { text: `✅ ${novoAdmin} agora é ADMIN! 👑` });
+      break;
+
+    case 'rebaixar':
+      if (!admin.ehAdmin(userId)) {
+        await sock.sendMessage(jid, { text: '❌ Você não tem permissão para usar este comando!' });
+        return;
+      }
+
+      const adminRemover = args[1];
+      if (!adminRemover) {
+        await sock.sendMessage(jid, { text: '❌ Use: !rebaixar [@pessoa]' });
+        return;
+      }
+
+      admin.removerAdmin(adminRemover);
+      await sock.sendMessage(jid, { text: `✅ ${adminRemover} não é mais ADMIN!` });
+      break;
+
+    case 'adminhelp':
+      if (!admin.ehAdmin(userId)) {
+        await sock.sendMessage(jid, { text: '❌ Você não tem permissão para usar este comando!' });
+        return;
+      }
+
+      const adminHelp = `
+👑 COMANDOS DE ADMIN 👑
+
+⚠️ WARN
+!warn [@pessoa] [motivo] - Dar warn a um usuário
+!warns [@pessoa] - Ver warns de alguém
+!limparwarns [@pessoa] - Limpar warns
+
+👥 GERENCIAMENTO
+!promover [@pessoa] - Tornar admin
+!rebaixar [@pessoa] - Remover admin
+
+💬 NOTA:
+• 3 warns = kickado
+• Apenas admins podem usar
+• Use responsavelmente!
+`;
+      await sock.sendMessage(jid, { text: adminHelp });
+      break; Oshi no Ko
+`;
+        await sock.sendMessage(jid, { text: spoilerCompleto });
+      }
+      break;
+
+    default:
+      await sock.sendMessage(jid, { text: `❌ Comando "${comando}" não reconhecido. Use !ajuda para ver os comandos disponíveis.` });
+  }
+}
+
+// Iniciar o bot
+console.log('🌟 Iniciando Ai Hoshino Bot...\n');
+conectar().catch(err => {
+  console.error('Erro ao iniciar:', err);
+  process.exit(1);
+});
