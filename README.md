@@ -115,7 +115,14 @@ npm start
 | `!promover [@pessoa]` | Tornar alguém admin |
 | `!rebaixar [@pessoa]` | Remover admin |
 | `!adminhelp` | Ajuda de comandos admin |
-
+### 🎵 SISTEMA DE MÚSICA (Novo!)
+| Comando | Descrição |
+|---------|-----------|
+| `!musica [nome]` | Buscar uma música específica |
+| `!musicas` | Listar todas as músicas disponíveis |
+| `!playlist` | Ver todas as playlists |
+| `!playlist [id]` | Ver detalhes de uma playlist |
+| `!recomenda-musica` | Obter uma música aleatória |
 ## 💬 Conversa Natural
 
 Além dos comandos, você pode conversar normalmente com o bot! Ele responderá com a personalidade de Ai Hoshino.

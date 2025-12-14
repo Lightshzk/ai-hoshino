@@ -8,6 +8,7 @@ const personalidade = require('./personalidade');
 const economia = require('./economia');
 const admin = require('./admin');
 const midia = require('./midia');
+const musica = require('./musica');
 
 let sock;
 
@@ -113,6 +114,12 @@ async function processarComando(sock, jid, texto, nomeUsuario) {
 ║ !pergunta   - Pergunta aleatória
 ║ !verdade    - Jogo Verdade ou Desafio
 ║ !desafio    - Jogo Verdade ou Desafio
+║
+║ MÚSICA:
+║ !musica [nome] - Buscar uma música
+║ !musicas       - Listar todas as músicas
+║ !playlist      - Ver playlists
+║ !recomenda-musica - Música aleatória
 ║
 ║ ADMIN:
 ║ !warn [@pessoa] [motivo] - Dar aviso
@@ -554,6 +561,50 @@ ${totalWarns >= 3 ? '🚫 USUÁRIO SERÁ REMOVIDO EM BREVE!' : 'Cuidado! Mais wa
 • Use responsavelmente!
 `;
       await sock.sendMessage(jid, { text: adminHelp });
+      break;
+
+    // COMANDOS DE MÚSICA
+    case 'musica':
+      const nomeMusica = args.slice(1).join(' ');
+      if (!nomeMusica) {
+        await sock.sendMessage(jid, { text: '❌ Use: !musica [nome]\nExemplo: !musica Oshi no Ko\nOu use !musicas para listar todas' });
+        return;
+      }
+
+      const musicaBuscada = musica.buscarMusica(nomeMusica);
+      if (musicaBuscada) {
+        const cardMusica = musica.gerarCardMusica(musicaBuscada);
+        await sock.sendMessage(jid, { text: cardMusica });
+      } else {
+        await sock.sendMessage(jid, { text: `❌ Música "${nomeMusica}" não encontrada!\nUse !musicas para ver todas as disponíveis` });
+      }
+      break;
+
+    case 'musicas':
+      const listaMusicas = musica.listarMusicas();
+      await sock.sendMessage(jid, { text: listaMusicas });
+      break;
+
+    case 'playlist':
+      const nomePlaylist = args[1];
+      if (!nomePlaylist) {
+        const listasPlaylist = musica.listarPlaylists();
+        await sock.sendMessage(jid, { text: listasPlaylist });
+        return;
+      }
+
+      const detalhesPlaylist = musica.obterDetalhesPlaylist(nomePlaylist);
+      if (detalhesPlaylist) {
+        await sock.sendMessage(jid, { text: detalhesPlaylist });
+      } else {
+        const listasPlaylist = musica.listarPlaylists();
+        await sock.sendMessage(jid, { text: `❌ Playlist não encontrada!\n\n${listasPlaylist}` });
+      }
+      break;
+
+    case 'recomenda-musica':
+      const recomMusica = musica.recomendacaoAleatoria();
+      await sock.sendMessage(jid, { text: `🎵 RECOMENDAÇÃO DE MÚSICA 🎵\n${recomMusica}` });
       break; Oshi no Ko
 `;
         await sock.sendMessage(jid, { text: spoilerCompleto });
