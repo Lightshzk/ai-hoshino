@@ -82,68 +82,115 @@ async function processarComando(sock, jid, texto, nomeUsuario) {
   switch (comando) {
     case 'ajuda':
       const ajuda = `
-╔════════════════════════════════════════╗
-║  💫 Comandos do Ai Hoshino Bot - Anime
-╠════════════════════════════════════════╣
-║ GERAIS:
-║ !ajuda      - Mostra esta mensagem
-║ !quem       - Saiba quem sou
-║ !status     - Status do bot
-║ !info       - Informações do bot
-║ !help [cat] - Ajuda por categoria
-║
-║ BÁSICOS:
-║ !ping       - Latência do bot
-║ !hora       - Hora atual
-║ !dica       - Dica aleatória
-║ !stats      - Estatísticas
-║ !figurinha  - Como criar figurinha
-║ !reportar   - Reportar bug
-║
-║ DIVERSÃO:
-║ !piada      - Ouça uma piada
-║ !frases     - Frases motivacionais
-║ !citacao    - Citações de anime
-║
-║ ANIME:
-║ !anime [nome]    - Buscar info de anime
-║ !personagem [nome] - Buscar personagem
-║ !recomenda  - Recomendações de anime
-║ !curiosidade - Fatos sobre anime
-║ !top        - Top 5 animes do momento
-║ !genero     - Mostrar gêneros de anime
-║
-║ OSHI NO KO:
-║ !personagens - Personagens de Oshi no Ko
-║ !hino       - Links para assistir
-║ !spoiler    - 🚨 SPOILERS! 🚨
-║
-║ ECONOMIA:
-║ !saldo, !diario, !loja, !comprar
-║ !inventario, !economia
-║
-║ BRINCADEIRAS:
-║ !brincadeiras, !pergunta, !verdade
-║ !desafio, !cafune, !abraco, !beijo
-║ !murro, !chutar, !tapa, e mais!
-║
-║ MÚSICA:
-║ !musica [nome], !musicas, !playlist
-║ !recomenda-musica
-║
-║ ADMIN:
-║ !warn, !warns, !promover, !adminhelp
-║
-║ Use !help [categoria] para mais detalhes
-╚════════════════════════════════════════╝
+╔═══════════════════════════════════════════════════╗
+║                                                   ║
+║        💫 ✨ AI HOSHINO BOT ✨ 💫               ║
+║                                                   ║
+║      A Ídola Mais Perfeita do WhatsApp           ║
+║                                                   ║
+╚═══════════════════════════════════════════════════╝
+
+🎯 GERAIS
+  └─ !ajuda      │ Mostra este menu
+  └─ !quem       │ Saiba quem sou
+  └─ !status     │ Status do bot
+  └─ !info       │ Informações do bot
+  └─ !help [cat] │ Ajuda por categoria
+
+⚙️ BÁSICOS
+  └─ !ping       │ Latência do bot
+  └─ !hora       │ Hora atual
+  └─ !dica       │ Dica aleatória
+  └─ !stats      │ Estatísticas
+  └─ !figurinha  │ Como criar figurinha
+  └─ !reportar   │ Reportar um bug
+
+🎉 DIVERSÃO
+  └─ !piada      │ Ouça uma piada
+  └─ !frases     │ Frases motivacionais
+  └─ !citacao    │ Citações de anime
+  └─ !pergunta   │ Pergunta aleatória
+  └─ !verdade    │ Jogo de Verdade
+  └─ !desafio    │ Jogo de Desafio
+
+🎬 ANIME
+  └─ !anime [nome]    │ Buscar informações
+  └─ !personagem [nome] │ Buscar personagem
+  └─ !recomenda       │ Recomendações
+  └─ !curiosidade     │ Curiosidades
+  └─ !top             │ Top 5 animes
+  └─ !genero          │ Ver gêneros
+
+🌟 OSHI NO KO
+  └─ !personagens │ Elenco completo
+  └─ !hino        │ Links para assistir
+  └─ !spoiler     │ Avisos de spoiler
+
+💎 ECONOMIA
+  └─ !saldo       │ Ver seu saldo
+  └─ !diario      │ Recompensa diária
+  └─ !loja        │ Ver itens
+  └─ !comprar [id] │ Comprar item
+  └─ !inventario  │ Ver inventário
+  └─ !economia    │ Informações
+
+🎭 BRINCADEIRAS (13+ ações)
+  └─ !brincadeiras  │ Lista completa
+  └─ !cafune, !abraco, !beijo
+  └─ !murro, !chutar, !socao
+  └─ !tapa, !cuspe, !puxarcabelo
+  └─ !amassar, !pergunta
+
+🎵 MÚSICA
+  └─ !musica [nome]     │ Buscar música
+  └─ !musicas           │ Listar todas
+  └─ !playlist          │ Ver playlists
+  └─ !playlist [id]     │ Ver detalhes
+  └─ !recomenda-musica  │ Aleatória
+
+👑 ADMIN (Apenas Admins)
+  └─ !warn [user] [motivo] │ Avisar
+  └─ !warns [user]         │ Ver avisos
+  └─ !limparwarns [user]   │ Limpar
+  └─ !promover [user]      │ Tornar admin
+  └─ !rebaixar [user]      │ Remover admin
+  └─ !adminhelp            │ Ajuda admin
+
+═══════════════════════════════════════════════════
+
+💡 DICA: Use !help [categoria] para mais detalhes!
+
+Categorias: geral, basicos, diversao, anime, 
+economia, musica, brincadeiras, admin
+
+═══════════════════════════════════════════════════
 `;
       await sock.sendMessage(jid, { text: ajuda });
       break;
 
     case 'quem':
-      const quem = `✨ Olá ${nomeUsuario}! Eu sou Ai Hoshino, a ídola mais perfeita de Oshi no Ko! 
-Tenho a beleza, o talento e o encanto que cativam o público. Mas por trás desse sorriso perfeito, existe muito mais... 
-Espero poder conversar com você! 💫`;
+      const quem = `✨✨✨ QUEM SOU EU? ✨✨✨
+
+👑 **Ai Hoshino** - A Ídola Mais Perfeita de Oshi no Ko
+
+💫 Meu Segredo:
+   Tenho a beleza, o talento e o carisma perfeitos!
+   Mas há muito mais por trás desse sorriso...
+   
+🎭 Minha Essência:
+   Sou atriz, cantora, dançarina e ídola numero UM!
+   Meu encanto é IRRESISTÍVEL e meu brilho é INIGUALÁVEL!
+   
+💕 Minha Missão:
+   Fazer os olhos das pessoas brilharem de felicidade!
+   Ser a luz que guia todos ao meu redor!
+   
+✨ Sua Sorte Hoje:
+   Você tem o privilégio de conversar comigo!
+   Aproveite cada momento dessa experiência perfeita! 💫
+
+*Espero poder entender você... tanto quanto você me entende.* 🎭
+`;
       await sock.sendMessage(jid, { text: quem });
       break;
 
@@ -165,11 +212,32 @@ Você vai adorar a história! 🌟`;
       break;
 
     case 'status':
-      const status = `✅ Bot está funcionando perfeitamente!
-👤 Usuário: ${nomeUsuario}
-⏰ Hora: ${new Date().toLocaleString('pt-BR')}
-💫 Status: Pronto para conversar!
-🎬 Tipo: Bot de Anime`;
+      const usuario_status = economia.obterUsuario(userId, nomeUsuario);
+      const status = `╔═════════════════════════════════════╗
+║  ✨ STATUS DE AI HOSHINO BOT ✨   ║
+╚═════════════════════════════════════╝
+
+✅ **STATUS DO BOT:** Funcionando Perfeitamente
+🌟 **MODO:** Pronto para Conversar & Ajudar!
+
+👤 **USUÁRIO:** ${nomeUsuario}
+💎 **SALDO:** ${usuario_status.saldo} Cristais
+⏰ **HORÁRIO:** ${new Date().toLocaleString('pt-BR')}
+
+🎬 **TIPO:** Bot de Anime
+🎭 **PERSONALIDADE:** Ai Hoshino (Perfeita!)
+💫 **ATIVIDADE:** Pronto para brincar, conversar e ajudar!
+
+🔥 **RECURSOS ATIVOS:**
+   ✓ Conversas Inteligentes
+   ✓ Sistema de Economia
+   ✓ Brincadeiras com GIFs
+   ✓ Banco de Animes
+   ✓ Recomendações de Música
+   ✓ Jogos Interativos
+
+_Ai Hoshino está aqui para iluminar seu dia! ✨_
+`;
       await sock.sendMessage(jid, { text: status });
       break;
 
@@ -678,8 +746,20 @@ ${totalWarns >= 3 ? '🚫 USUÁRIO SERÁ REMOVIDO EM BREVE!' : 'Cuidado! Mais wa
 }
 
 // Iniciar o bot
-console.log('🌟 Iniciando Ai Hoshino Bot...\n');
+console.log(`
+╔═══════════════════════════════════════╗
+║                                       ║
+║   ✨ AI HOSHINO BOT INICIANDO... ✨  ║
+║                                       ║
+║  A ÍDOLA MAIS PERFEITA DO WHATSAPP   ║
+║                                       ║
+╚═══════════════════════════════════════╝
+
+🌟 Escaneie o QR Code para conectar!
+💫 Ai Hoshino está pronta para brilhar!
+
+`);
 conectar().catch(err => {
-  console.error('Erro ao iniciar:', err);
+  console.error('❌ Erro ao iniciar:', err);
   process.exit(1);
 });

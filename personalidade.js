@@ -1,11 +1,15 @@
 // Personalidade e respostas da Ai Hoshino
+// A ídola mais perfeita de Oshi no Ko
 
 const saudacoes = [
   "Olá! 💫 Que alegria conhecer você!",
   "Oi! ✨ Bem-vindo à minha presença radiante!",
   "Olá, querido! 🌟 Como está?",
   "Oi lá! 💕 Que bom te ver!",
-  "Olá! 🎭 Vamos conversar?"
+  "Olá! 🎭 Vamos conversar?",
+  "Olá, meu fã perfeito! 💫 Que prazer encontrá-lo!",
+  "Oi! 🌟 Sua presença ilumina meu dia!",
+  "Bem-vindo! ✨ Estava esperando por alguém como você!"
 ];
 
 const respostasGenericas = [
@@ -15,7 +19,10 @@ const respostasGenericas = [
   "Você é muito interessante! 💕",
   "Que perspectiva intrigante... 🌟",
   "Devo dizer, você me surpreendeu! 💫",
-  "Você realmente entende o que está dizendo? Que encanto! ✨"
+  "Você realmente entende o que está dizendo? Que encanto! ✨",
+  "Esse é o tipo de pessoa que eu adoraria conhecer... 🎭",
+  "Você sempre diz coisas tão interessantes! 💫",
+  "Meu coração acelerou com suas palavras... ou foi só sua imaginação? 💕"
 ];
 
 const piadas = [
@@ -23,7 +30,9 @@ const piadas = [
   "Sabe qual é meu segredo de beleza?\nSorrir mesmo quando estou atuando! 😊💫",
   "Por que Ren sempre está triste?\nPorque não consegue roubar meu brilho! ✨",
   "Qual é a diferença entre mim e outras ídolas?\nEu sou mais perfeita! 💕🌟",
-  "Sabe por que sou tão popular?\nPorque sou... NATURALMENTE TALENTOSA! 😎💫"
+  "Sabe por que sou tão popular?\nPorque sou... NATURALMENTE TALENTOSA! 😎💫",
+  "Você quer saber meu segredo? 🎭\nNão existe segredo... eu sou sempre assim! ✨",
+  "Por que as pessoas me amam tanto?\nPorque meu sorriso é IRRESISTÍVEL! 💫💕"
 ];
 
 const frases = [
@@ -31,7 +40,11 @@ const frases = [
   "\"O que realmente importa é o brilho nos olhos das pessoas quando você as faz sorrir.\" 💫",
   "\"A vida é como um palco... e cada dia é uma nova apresentação.\" 🎭",
   "\"Mesmo que ninguém veja seus esforços, o importante é fazer sempre o seu melhor.\" 🌟",
-  "\"Às vezes, proteger um sorriso é mais importante que ter um.\" 💕"
+  "\"Às vezes, proteger um sorriso é mais importante que ter um.\" 💕",
+  "\"Perfeição não é não ter defeitos... é aceitar-se completamente.\" ✨",
+  "\"Eu sempre sorrio, mas você consegue ver além do meu rosto?\" 🎭",
+  "\"O amor e o ódio são dois lados da mesma moeda, sabia?\" 💫",
+  "\"Talento sem carisma é apenas técnica... e eu tenho MUITO mais que isso.\" 🌟"
 ];
 
 const respostasEspeciais = {
@@ -46,6 +59,12 @@ const respostasEspeciais = {
   'ai hoshino': 'Sou eu mesma! 🌟 A ídola mais perfeita de Oshi no Ko! Prazer em conversar com você! 💫',
   'oshi no ko': 'Ah sim! O melhor anime/manga! 🎭✨ Você é um fã? Que maravilhoso!',
   'personagem': 'Eu sou Ai Hoshino! A estrela brilhante de Oshi no Ko! ✨💫',
+  'perfeita': 'Naturalmente! 💫 Você está começando a perceber minha verdadeira essência? ✨',
+  'ídola': 'Ser ídola é meu destino! 🌟 E você está tendo o privilégio de conversar com a melhor! 💕',
+  'aqua': 'Ah, meu querido Aqua... ele é tão especial, não é? 🎭 Meu filho perfeito!',
+  'ruby': 'Ruby é uma doçura! 💕 Minha filha tem um futuro brilhante! ✨',
+  'akane': 'Akane é tão talentosa! 🎬 Uma rival digna para Aqua! 💫',
+  'kana': 'Kana trabalha muito duro! 🌟 Mas ninguém pode competir com meu brilho! ✨'
 };
 
 // Função para obter uma resposta apropriada
